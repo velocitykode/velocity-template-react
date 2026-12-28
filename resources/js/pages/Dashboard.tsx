@@ -1,6 +1,5 @@
 import {
   AppLogo,
-  Badge,
   IconButton,
   NavItem,
   StatCard,
@@ -8,7 +7,8 @@ import {
   UserAvatar,
 } from '@/components/ui';
 import { usePageTitle } from '@/hooks/use-page-title';
-import { Link, usePage } from '@inertiajs/react';
+import type { SharedData } from '@/types';
+import { router, usePage } from '@inertiajs/react';
 import {
   Activity,
   ArrowRight,
@@ -70,7 +70,7 @@ const activities = [
 
 export default function Dashboard() {
   usePageTitle('Dashboard');
-  const { props } = usePage<{ auth: { user: { name: string; email: string } } }>();
+  const { props } = usePage<SharedData>();
   const user = props.auth?.user;
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -97,7 +97,6 @@ export default function Dashboard() {
         <div className="flex h-12 items-center justify-between border-b border-border px-4">
           <AppLogo variant="full" size="md" href="/" />
           <div className="flex items-center gap-2">
-            <Badge variant="outline">v0.22</Badge>
             <IconButton
               icon={X}
               variant="ghost"
@@ -135,16 +134,14 @@ export default function Dashboard() {
               </div>
               <div className="truncate caption-mono text-dim">{user?.email}</div>
             </div>
-            <Link href="/logout" method="post" as="button">
-              <IconButton
-                icon={LogOut}
-                variant="danger"
-                aria-label="Log out"
-                as="button"
-                type="button"
-                size="sm"
-              />
-            </Link>
+            <IconButton
+              icon={LogOut}
+              variant="danger"
+              aria-label="Log out"
+              type="button"
+              size="sm"
+              onClick={() => router.post('/logout')}
+            />
           </div>
         </div>
       </aside>

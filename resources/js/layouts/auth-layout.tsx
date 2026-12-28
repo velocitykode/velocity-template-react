@@ -40,7 +40,7 @@ export default function AuthLayout({
         <div className="relative flex flex-1 items-end px-6 pb-6 xl:px-8 xl:pb-8">
           <div className="max-w-md">
             <p className="caption-mono-upper mb-3 text-panel-muted">
-              Velocity · v0.81.1
+              Velocity
             </p>
             <h2 className="font-sans text-4xl xl:text-5xl 2xl:text-[56px] font-semibold leading-[1.05] tracking-tight text-panel-fg">
               Build Faster.
@@ -49,7 +49,7 @@ export default function AuthLayout({
             </h2>
             <p className="mt-4 max-w-sm caption-mono text-panel-muted">
               Batteries-included Go framework - routing, auth, db, queues, websockets.
-              Twenty-three services, zero yak-shaving.
+              Zero yak-shaving.
             </p>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default function AuthLayout({
         <div className="relative border-t border-panel-border px-6 py-4 xl:px-8">
           <div className="flex items-center justify-between caption-mono-upper text-panel-dim">
             <span>© {year} Velocity</span>
-            <span>go/1.26+</span>
+            <span>go/1.27+</span>
           </div>
         </div>
       </aside>

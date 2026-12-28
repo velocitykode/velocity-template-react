@@ -1,25 +1,14 @@
 import { Button, FormField, Input } from '@/components/ui';
 import { usePageTitle } from '@/hooks/use-page-title';
 import AuthLayout from '@/layouts/auth-layout';
-import { useForm } from '@inertiajs/react';
+import type { SharedData } from '@/types';
+import { useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
-interface RegisterProps {
-  errors?: {
-    name?: string;
-    email?: string;
-    password?: string;
-    password_confirmation?: string;
-  };
-  old?: {
-    name?: string;
-    email?: string;
-  };
-}
-
-export default function Register({ errors = {}, old = {} }: RegisterProps) {
+export default function Register() {
   usePageTitle('Create account');
+  const { errors = {}, old = {} } = usePage<SharedData>().props;
   const [showPassword, setShowPassword] = useState(false);
 
   const { data, setData, post, processing } = useForm({
@@ -37,7 +26,7 @@ export default function Register({ errors = {}, old = {} }: RegisterProps) {
   return (
     <AuthLayout
       title="Create account"
-      description="Get started with Velocity in seconds - no credit card, no ceremony."
+      description="Get started with Velocity in seconds."
       switchPrompt="Already have an account?"
       switchHref="/login"
       switchLabel="Sign in"

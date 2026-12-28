@@ -11,15 +11,7 @@ export default function Home({ message }: { message?: string }) {
       {/* Top bar */}
       <header className="flex h-12 items-center justify-between border-b border-border px-4 sm:px-5 lg:px-6">
         <AppLogo variant="full" size="md" href="/" />
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Link
-            href="/login"
-            className="caption-mono-upper text-muted hover:text-fg transition-colors px-2"
-          >
-            Sign in
-          </Link>
-        </div>
+        <ThemeToggle />
       </header>
 
       {/* Main */}
@@ -37,13 +29,18 @@ export default function Home({ message }: { message?: string }) {
           </h1>
           <p className="mt-4 max-w-xl text-[15px] lg:text-[17px] leading-relaxed text-muted">
             A batteries-included full-stack framework for Go - routing, auth, db,
-            queues, websockets. Twenty-three services, zero yak-shaving.
+            queues, websockets. Zero yak-shaving.
           </p>
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
             <Link href="/register">
               <Button size="lg" iconRight={ArrowRight} fullWidth>
                 Get started
+              </Button>
+            </Link>
+            <Link href="/login">
+              <Button variant="secondary" size="lg" fullWidth>
+                Sign in
               </Button>
             </Link>
             <a
@@ -58,7 +55,7 @@ export default function Home({ message }: { message?: string }) {
           </div>
 
           {/* Resource rows */}
-          <div className="mt-10 grid gap-px bg-border sm:grid-cols-2 border border-border">
+          <div className="mt-10 grid gap-px bg-border border border-border">
             <a
               href="https://github.com/velocitykode/velocity"
               target="_blank"
@@ -68,27 +65,10 @@ export default function Home({ message }: { message?: string }) {
               <BookOpen className="h-4 w-4 mt-0.5 text-muted" />
               <div className="flex-1">
                 <div className="caption-mono-upper text-dim">
-                  01 · Documentation
+                  Documentation
                 </div>
                 <div className="mt-0.5 text-sm text-fg">
                   Read the full API reference and guides.
-                </div>
-              </div>
-              <ArrowRight className="h-4 w-4 text-dim transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <a
-              href="https://github.com/velocitykode/velocity/tree/main/examples"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-start gap-3 bg-surface p-4 transition-colors hover:bg-surface-alt"
-            >
-              <Github className="h-4 w-4 mt-0.5 text-muted" />
-              <div className="flex-1">
-                <div className="caption-mono-upper text-dim">
-                  02 · Examples
-                </div>
-                <div className="mt-0.5 text-sm text-fg">
-                  Browse real-world starter apps & patterns.
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-dim transition-transform group-hover:translate-x-0.5" />
@@ -104,7 +84,7 @@ export default function Home({ message }: { message?: string }) {
             © {new Date().getFullYear()} Velocity
           </p>
           <p className="caption-mono text-dim">
-            build:pre-1.0 · go/1.26+
+            go/1.27+
           </p>
         </div>
       </footer>

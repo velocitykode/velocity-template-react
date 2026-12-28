@@ -1,4 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <rect width="32" height="32" fill="#0a0a0a"/>
-  <text x="16" y="23" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="700" letter-spacing="-0.04em" fill="#faf7f0">v<tspan fill="#6effa3">_</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <style>
+    .dot { fill: #6effa3; }
+    @media (prefers-color-scheme: light) {
+      .dot { fill: #086b34; }
+    }
+  </style>
+  <defs>
+    <mask id="m" maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200">
+      <circle r="100" fill="#fff"/>
+      <path fill="#000" d="M-160,11 L43,11 L66,43 L-138,43 Z"/>
+      <path fill="#000" d="M-160,-43 L26,-43 L34,-11 L-138,-11 Z"/>
+    </mask>
+  </defs>
+  <g transform="translate(500 500) scale(4.3) scale(1 -1)">
+    <circle class="dot" r="100" mask="url(#m)"/>
+  </g>
 </svg>

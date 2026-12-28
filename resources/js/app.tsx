@@ -1,50 +1,38 @@
-import '../css/app.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../css/.gen/app.css';
 
-import { createInertiaApp, http, router } from '@inertiajs/react';
+import { createInertiaApp } from '@inertiajs/react';
+import type { ComponentType } from 'react';
+import { createRoot } from 'react-dom/client';
 import { initializeTheme } from './hooks/use-appearance';
+import Login from './pages/Auth/Login';
+import Register from './pages/Auth/Register';
+import Dashboard from './pages/Dashboard';
+import ErrorPage from './pages/Error';
+import Home from './pages/Home';
 
-let csrfToken: string | null = null;
+// The component names the Go handlers pass to Render.
+const pages: Record<string, ComponentType<any>> = {
+    Home,
+    Error: ErrorPage,
+    'Auth/Login': Login,
+    'Auth/Register': Register,
+    Dashboard,
+};
 
-http.onRequest((config) => {
-    if (!csrfToken) {
-        csrfToken = readInitialCsrfToken();
-    }
-    if (csrfToken) {
-        config.headers = { ...config.headers, 'X-CSRF-Token': csrfToken };
-    }
-    return config;
-});
-
-router.on('navigate', (event) => {
-    const pageProps = event.detail.page.props as { csrf_token?: string };
-    if (pageProps.csrf_token) {
-        csrfToken = pageProps.csrf_token;
-        const meta = document.querySelector('meta[name="csrf-token"]');
-        if (meta) {
-            meta.setAttribute('content', csrfToken);
-        }
-    }
-});
+initializeTheme();
 
 void createInertiaApp({
+    resolve: (name) => pages[name],
+    setup({ el, App, props }) {
+        createRoot(el).render(<App {...props} />);
+    },
     progress: {
         color: '#4B5563',
     },
 });
-
-initializeTheme();
-
-function readInitialCsrfToken(): string | null {
-    if (typeof document === 'undefined') {
-        return null;
-    }
-    const el = document.getElementById('app');
-    const raw = el?.dataset.page;
-    if (!raw) return null;
-    try {
-        const page = JSON.parse(raw) as { props?: { csrf_token?: string } };
-        return page.props?.csrf_token ?? null;
-    } catch {
-        return null;
-    }
-}

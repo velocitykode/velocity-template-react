@@ -1,35 +1,20 @@
 import { Button, FormField, Input } from '@/components/ui';
 import { usePageTitle } from '@/hooks/use-page-title';
 import AuthLayout from '@/layouts/auth-layout';
-import { Link, useForm } from '@inertiajs/react';
+import type { SharedData } from '@/types';
+import { useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
-interface LoginProps {
-  status?: string;
-  canResetPassword?: boolean;
-  errors?: {
-    email?: string;
-    password?: string;
-  };
-  old?: {
-    email?: string;
-  };
-}
-
-export default function Login({
-  status,
-  canResetPassword = false,
-  errors = {},
-  old = {},
-}: LoginProps) {
+export default function Login() {
   usePageTitle('Sign in');
+  const { errors = {}, old = {}, flash } = usePage<SharedData>().props;
+  const status = flash?.status;
   const [showPassword, setShowPassword] = useState(false);
 
   const { data, setData, post, processing } = useForm({
     email: old.email || '',
     password: '',
-    remember: false,
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -89,27 +74,6 @@ export default function Login({
             </button>
           </div>
         </FormField>
-
-        <div className="flex items-center justify-between">
-          <label className="flex cursor-pointer items-center gap-2.5">
-            <input
-              type="checkbox"
-              checked={data.remember}
-              onChange={(e) => setData('remember', e.target.checked)}
-              className="h-4 w-4 rounded-none border-border-strong bg-surface accent-fg"
-            />
-            <span className="caption-mono text-muted">Remember me</span>
-          </label>
-
-          {canResetPassword && (
-            <Link
-              href="/password/request"
-              className="link-underline caption-mono text-muted"
-            >
-              Trouble logging in?
-            </Link>
-          )}
-        </div>
 
         <Button
           type="submit"
