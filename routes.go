@@ -5,7 +5,6 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
-	"time"
 
 	velocity "go.vel.build/velocity"
 	"go.vel.build/velocity/auth"
@@ -38,15 +37,14 @@ func routes(cfg Config, app *velocity.App) error {
 		pc.Manifest, pc.Entry = cfg.AssetsManifest, "resources/js/app.tsx"
 	}
 
-	// Build the users store and the per-client sign in limit; failures per
-	// email are counted in the cache.
+	// Build the users store and the limits on sign in.
 	hasher, err := hash.New(hash.DefaultConfig())
 	if err != nil {
 		return err
 	}
 
 	store := users.New(app.DB, hasher)
-	perClient, err := ratelimit.New(ratelimit.Config{Name: "login", Rate: 10, Per: time.Minute, Burst: 10}, app.RateLimits)
+	limits, err := account.NewLimits(app.Keys, app.RateLimits)
 	if err != nil {
 		return err
 	}
@@ -59,7 +57,7 @@ func routes(cfg Config, app *velocity.App) error {
 		return err
 	}
 
-	h = account.New(pages, store, app.Cache.Space("login-failures"))
+	h = account.New(pages, store, limits)
 
 	// Serve the built frontend files, the icon and the first paint's theme.
 	app.Web.Handle("GET /build/{file...}", builtFile(os.DirFS("public/build")))
@@ -73,12 +71,11 @@ func routes(cfg Config, app *velocity.App) error {
 	// The pages run with the session and the signed-in user; a session that was
 	// signed out has none, on every route of this group.
 	g := site.Group("/", app.Sessions.Middleware, auth.Middleware(account.Driver(store)))
-	throttle := web.Limit(perClient, ratelimit.ClientIP)
 	g.Handle("GET /{$}", h.Home)
 	g.Handle("GET /login", h.LoginPage)
-	g.Handle("POST /login", h.Login, throttle)
+	g.Handle("POST /login", h.Login)
 	g.Handle("GET /register", h.RegisterPage)
-	g.Handle("POST /register", h.Register, throttle)
+	g.Handle("POST /register", h.Register, web.Limit(limits.Address, ratelimit.ClientIP))
 	g.Handle("POST /logout", h.Logout)
 	g.Handle("GET /dashboard", h.Dashboard, auth.RequireLogin("/login"))
 

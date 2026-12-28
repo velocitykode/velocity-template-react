@@ -2,17 +2,12 @@
 package account
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
-	"strings"
-	"time"
 
 	"go.vel.build/velocity/auth"
-	"go.vel.build/velocity/cache"
 	"go.vel.build/velocity/page"
 	"go.vel.build/velocity/problem"
 	"go.vel.build/velocity/session"
@@ -23,27 +18,14 @@ import (
 
 // Handlers serve the account routes.
 type Handlers struct {
-	pages *page.Engine
-	users *users.Store
-	// failures counts sign in attempts per email.
-	failures *cache.Space
+	pages  *page.Engine
+	users  *users.Store
+	limits *Limits
 }
 
-// The most sign in attempts for one email, from any client, in a window
-// without one that works; past it the email is refused until the window
-// ends.
-const (
-	maxFailures   = 10
-	failureWindow = 15 * time.Minute
-)
-
-// errLocked is the error for a sign in to an email past maxFailures.
-var errLocked = problem.New(problem.TooManyRequests, "login: too many failed sign ins for this email; try again later")
-
-// New returns the account handlers over pages and store; failures counts
-// sign in attempts per email.
-func New(pages *page.Engine, store *users.Store, failures *cache.Space) *Handlers {
-	return &Handlers{pages: pages, users: store, failures: failures}
+// New returns the account handlers over pages, store and the sign in limits.
+func New(pages *page.Engine, store *users.Store, limits *Limits) *Handlers {
+	return &Handlers{pages: pages, users: store, limits: limits}
 }
 
 // Props returns the props every page gets: the signed-in user, the flashed
@@ -168,15 +150,10 @@ func (h *Handlers) Login(w http.ResponseWriter, r *http.Request) error {
 		return h.back(w, r, err, map[string]string{"email": in.Email}, "/login")
 	}
 
-	// Count the attempt against the email, from any client, before the
-	// password is checked, in one atomic add: past maxFailures in the window
-	// it is refused, so parallel guesses cannot all slip through. A count
-	// the cache cannot make refuses nothing; the route limits each client
-	// too.
-	key := "n-" + emailKey(in.Email)
-	if n, err := h.failures.Count(r.Context(), key, failureWindow); err == nil && n > maxFailures {
-		w.Header().Set("Retry-After", strconv.Itoa(int(failureWindow.Seconds())))
-		return errLocked
+	// Count the attempt before the password is checked, so guesses sent at
+	// once cannot slip through.
+	if err := h.limits.allow(w, r, in.Email); err != nil {
+		return fmt.Errorf("login: %w", err)
 	}
 
 	// Check the password; a miss goes back without saying which part.
@@ -188,10 +165,6 @@ func (h *Handlers) Login(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return fmt.Errorf("login: %w", err)
 	}
-
-	// A sign in that works clears the email's count, so only failures add
-	// up.
-	_ = h.failures.Delete(r.Context(), key)
 
 	return h.signIn(w, r, u, "Signed in as "+u.Name+".")
 }
@@ -215,16 +188,8 @@ func (h *Handlers) Logout(w http.ResponseWriter, r *http.Request) error {
 	return h.pages.Redirect(w, r, "/")
 }
 
-// emailKey returns the key attempts are counted under for email: a hash of
-// it, normalised, so a long email still makes a short key.
-func emailKey(email string) string {
-	sum := sha256.Sum256([]byte(strings.ToLower(strings.TrimSpace(email))))
-
-	return hex.EncodeToString(sum[:])
-}
-
-// signIn puts u on the session, flashes status and redirects to where the
-// user was going, or the dashboard.
+// signIn puts u on the session, remembers the browser, flashes status and
+// redirects to where the user was going, or the dashboard.
 func (h *Handlers) signIn(w http.ResponseWriter, r *http.Request, u users.User, status string) error {
 	// Read where the user was going before Login deletes it.
 	next := auth.Intended(r, "/dashboard")
@@ -236,6 +201,11 @@ func (h *Handlers) signIn(w http.ResponseWriter, r *http.Request, u users.User, 
 	s := session.From(r)
 	s.Put(numberKey, strconv.FormatInt(u.SessionNumber, 10))
 	s.Flash("status", status)
+
+	// Let the browser use the account's own count at the next sign in.
+	if err := h.limits.remember(w, r, u.Email); err != nil {
+		return fmt.Errorf("sign in: %w", err)
+	}
 
 	return h.pages.Redirect(w, r, next)
 }

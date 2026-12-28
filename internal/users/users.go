@@ -60,7 +60,7 @@ func (s *Store) Create(ctx context.Context, name, email, password string) (User,
 
 	// Insert the user and read back its id.
 	rows, err := db.Query[User](ctx, s.db, `INSERT INTO users (name, email, password_hash, created_at) VALUES ($1, $2, $3, $4) RETURNING id, name, email, session_number`,
-		strings.TrimSpace(name), normal(email), stored, time.Now())
+		strings.TrimSpace(name), Normal(email), stored, time.Now())
 	switch {
 	case errors.Is(err, db.ErrUnique):
 		return User{}, ErrEmailTaken
@@ -77,7 +77,7 @@ func (s *Store) Create(ctx context.Context, name, email, password string) (User,
 func (s *Store) Authenticate(ctx context.Context, email, password string) (User, error) {
 	// Find the user; an unknown email checks against an empty hash, so it
 	// takes as long as a wrong password.
-	rows, err := db.Query[row](ctx, s.db, `SELECT id, name, email, session_number, password_hash FROM users WHERE email = $1`, normal(email))
+	rows, err := db.Query[row](ctx, s.db, `SELECT id, name, email, session_number, password_hash FROM users WHERE email = $1`, Normal(email))
 	if err != nil {
 		return User{}, fmt.Errorf("users: find: %w", err)
 	}
@@ -123,5 +123,5 @@ func (s *Store) EndSessions(ctx context.Context, id int64) error {
 	return nil
 }
 
-// normal returns email trimmed and in lower case, as the table keeps it.
-func normal(email string) string { return strings.ToLower(strings.TrimSpace(email)) }
+// Normal returns email trimmed and in lower case, as the table keeps it.
+func Normal(email string) string { return strings.ToLower(strings.TrimSpace(email)) }

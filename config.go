@@ -24,6 +24,11 @@ type Config struct {
 	// WebAddr is the address the server listens on (APP_ADDR).
 	WebAddr string `env:"APP_ADDR" default:":4000"`
 
+	// WebProxies are the address ranges of your load balancer, such as
+	// 10.0.1.0/24 (WEB_PROXIES). Only a request from one of them may name the
+	// visitor's address in X-Forwarded-For.
+	WebProxies []string `env:"WEB_PROXIES" default:""`
+
 	// CacheDriver, StorageDriver, SessionDriver and RateLimitDriver pick
 	// the drivers drivers.go links (CACHE_DRIVER, STORAGE_DRIVER,
 	// SESSION_DRIVER, RATELIMIT_DRIVER).

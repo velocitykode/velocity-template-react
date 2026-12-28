@@ -69,9 +69,26 @@ Routes in the pages group of `routes.go` get this from `auth.RequireLogin`
 alone. It costs one read of the user on each signed-in request.
 
 Cross-site form posts are refused by the router itself, so the forms carry no
-token. Sign in allows 10 attempts a minute per client. After 10 sign ins for one
-email in 15 minutes without one that works, from any client, that email is
-refused until the window ends. The count lives in the cache: in production
-set `CACHE_DRIVER=redis` and `CACHE_URL`, as the memory driver's room for counts is small
-enough for a flood of emails to fill, and a count it cannot make refuses
-nothing.
+token.
+
+Sign in has these limits, in `internal/account/limits.go`. Each allows its
+number at once and then refills at that rate:
+
+| Who | Limit |
+|---|---|
+| browsers that signed in to the account before, together | 10 in 15 minutes |
+| any other browser, and a known one past its limit | 10 a minute for each address, shared with sign up |
+| | 10 in 15 minutes for each address and email |
+| | 100 an hour for each email, over all addresses |
+
+A browser is known by a sealed cookie, which holds the last 10 accounts for
+180 days each and signs nobody in. So a stranger who guesses wrong does not
+keep the owner out of a browser they used before. A stranger with several
+addresses can still keep them from signing in on a new browser, for as long as
+the guesses go on: add sign in help by mail when your app sends mail. A sign in
+that cannot be counted is refused with a 503. The counts live in the memory of
+one server, so each server counts on its own and a restart clears them. At 100,000 counts
+the store is full and drops counts for new ones, nearly free ones first.
+
+Behind a load balancer, set `WEB_PROXIES` to its address ranges. Without it all
+visitors count as one address.
