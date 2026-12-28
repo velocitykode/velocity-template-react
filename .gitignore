@@ -4,6 +4,7 @@
 node_modules/
 public/build/
 resources/css/.gen/
-database/*.db
-database/*.db-*
+*.db
+*.db-*
 storage/
+*.log

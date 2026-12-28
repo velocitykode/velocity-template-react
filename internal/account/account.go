@@ -10,8 +10,10 @@ import (
 	"go.vel.build/velocity/auth"
 	"go.vel.build/velocity/page"
 	"go.vel.build/velocity/problem"
+	"go.vel.build/velocity/ratelimit"
 	"go.vel.build/velocity/session"
 	"go.vel.build/velocity/validate"
+	"go.vel.build/velocity/web"
 
 	"example.com/velocity-app/internal/users"
 )
@@ -147,6 +149,12 @@ func (h *Handlers) Login(w http.ResponseWriter, r *http.Request) error {
 	// Read and check the form; a bad one goes back with its errors.
 	var in loginInput
 	if err := validate.JSON(w, r, &in); err != nil {
+		// It counts for its address too. A known browser needs no room there
+		// to sign in, so a stranger at the address cannot keep it out.
+		if err := web.Allow(w, r, h.limits.Address, ratelimit.ClientIP(r)); err != nil {
+			return fmt.Errorf("login: %w", err)
+		}
+
 		return h.back(w, r, err, map[string]string{"email": in.Email}, "/login")
 	}
 

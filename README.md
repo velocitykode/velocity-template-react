@@ -91,4 +91,5 @@ one server, so each server counts on its own and a restart clears them. At 100,0
 the store is full and drops counts for new ones, nearly free ones first.
 
 Behind a load balancer, set `WEB_PROXIES` to its address ranges. Without it all
-visitors count as one address.
+visitors count as one address. Never put a range in it that visitors can come
+from: they could then choose the address they count for.

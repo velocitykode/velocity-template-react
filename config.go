@@ -1,6 +1,10 @@
 package main
 
-import "go.vel.build/velocity/config"
+import (
+	"time"
+
+	"go.vel.build/velocity/config"
+)
 
 // Config is the app's settings, read from the environment and .env. The
 // framework reads the fields it knows by name, such as DBURL and
@@ -31,8 +35,9 @@ type Config struct {
 
 	// CacheDriver, StorageDriver, SessionDriver and RateLimitDriver pick
 	// the drivers drivers.go links (CACHE_DRIVER, STORAGE_DRIVER,
-	// SESSION_DRIVER, RATELIMIT_DRIVER).
-	CacheDriver     string `env:"CACHE_DRIVER"`
+	// SESSION_DRIVER, RATELIMIT_DRIVER). The app itself keeps nothing in the
+	// cache yet; app.Cache is there for your own code.
+	CacheDriver     string `env:"CACHE_DRIVER" default:"memory"`
 	StorageDriver   string `env:"STORAGE_DRIVER"`
 	SessionDriver   string `env:"SESSION_DRIVER"`
 	RateLimitDriver string `env:"RATELIMIT_DRIVER"`
@@ -50,4 +55,25 @@ type Config struct {
 	// SessionDir is where the file session driver keeps sessions
 	// (SESSION_DIR).
 	SessionDir string `env:"SESSION_DIR" default:"storage/sessions"`
+
+	// LogLevel is the lowest level written: debug, info, warn or error, and
+	// LogFormat the form of each line: text or json (LOG_LEVEL, LOG_FORMAT).
+	LogLevel  string `env:"LOG_LEVEL" default:"info"`
+	LogFormat string `env:"LOG_FORMAT" default:"text"`
+	// LogStack lists where lines go: stdout, stderr or file, and LogFile is
+	// the file (LOG_STACK, LOG_FILE).
+	LogStack []string `env:"LOG_STACK" default:"stdout"`
+	LogFile  string   `env:"LOG_FILE" default:"app.log"`
+
+	// TraceEndpoint is the OTLP/HTTP address traces go to, such as
+	// http://collector:4318; empty sends none. TraceHeaders are sent along, as
+	// key=value pairs with commas between (TRACE_ENDPOINT, TRACE_HEADERS).
+	TraceEndpoint string        `env:"TRACE_ENDPOINT" default:""`
+	TraceHeaders  config.Secret `env:"TRACE_HEADERS" default:""`
+	// TraceSend lists the traces sent: errors, slow or all. TraceSlow is when
+	// one counts as slow, and TraceRate the most sent a second, 0 for no cap
+	// (TRACE_SEND, TRACE_SLOW, TRACE_RATE).
+	TraceSend []string      `env:"TRACE_SEND" default:"errors"`
+	TraceSlow time.Duration `env:"TRACE_SLOW" default:"1s"`
+	TraceRate int           `env:"TRACE_RATE" default:"10"`
 }
