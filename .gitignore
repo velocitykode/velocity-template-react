@@ -6,5 +6,5 @@ public/build/
 resources/css/.gen/
 *.db
 *.db-*
-storage/
+/storage/
 *.log
